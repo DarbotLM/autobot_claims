@@ -1,0 +1,33 @@
+name: New claim
+description: Publish a claim to the Autobot Claims page and render its status video.
+title: "New claim: "
+labels: ["new-claim"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        The page fills this in when you add a claim, and the Dataverse flow files it when a claim
+        is added to the autobot_claim table. Submit it to publish the claim; its status video
+        follows a few minutes later.
+  - type: input
+    id: claim
+    attributes:
+      label: Claim number
+      placeholder: SAMPLE-1008
+    validations:
+      required: true
+  - type: textarea
+    id: record
+    attributes:
+      label: Claim record
+      description: >-
+        The claim as JSON, using the `autobot_` column names from docs/claims.csv. Choice columns
+        take the option value (286170000) or its label ("Accident"). Dates without a time zone are
+        read as Pacific time.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes

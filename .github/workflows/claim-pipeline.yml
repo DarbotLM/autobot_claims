@@ -1,0 +1,193 @@
+name: Claim pipeline
+
+# New claim issue (from the page or the Dataverse flow)  ->  claims.csv  ->  Pages
+#   ->  narrated status video in docs/videos  ->  Pages  ->  result on the issue.
+# Regen issues re-render one claim; manual and scheduled runs render "changed" or "all".
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+  workflow_dispatch:
+    inputs:
+      claims:
+        description: 'Claim numbers (comma separated), "changed" or "all"'
+        default: changed
+      force:
+        description: Render even when a video is up to date
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      claims:
+        type: string
+        default: changed
+      force:
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+jobs:
+  intake:
+    if: >-
+      github.event_name != 'issues'
+      || contains(github.event.issue.labels.*.name, 'new-claim')
+      || contains(github.event.issue.labels.*.name, 'regen')
+      || startsWith(github.event.issue.title, 'New claim')
+      || startsWith(github.event.issue.title, 'Regen status video')
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.intake.outputs.status }}
+      issue: ${{ steps.intake.outputs.issue }}
+      claims: ${{ steps.intake.outputs.claims }}
+      force: ${{ steps.intake.outputs.force }}
+      table_changed: ${{ steps.intake.outputs.table_changed }}
+      message: ${{ steps.intake.outputs.message }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Read the request and update claims.csv
+        id: intake
+        env:
+          PIPELINE_CLAIMS: ${{ inputs.claims }}
+          PIPELINE_FORCE: ${{ inputs.force }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          result="$RUNNER_TEMP/intake.json"
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python a2swe/pipeline/intake.py --result "$result"
+            if git diff --quiet -- data/claims.csv docs/claims.csv; then pushed=true; break; fi
+            git add data/claims.csv docs/claims.csv
+            git commit -q -m "$(jq -r .commit "$result")"
+            if git push -q origin HEAD:main; then pushed=true; break; fi
+            sleep $((attempt * 4))
+          done
+          if [ "$pushed" != true ]; then echo "::error::Couldn't push claims.csv"; exit 1; fi
+          python a2swe/pipeline/intake.py --emit "$result"
+
+  publish-table:
+    needs: intake
+    if: needs.intake.outputs.table_changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  render:
+    needs: [intake, publish-table]
+    if: >-
+      always() && needs.intake.result == 'success' && needs.intake.outputs.status == 'ok'
+      && needs.intake.outputs.claims != '[]' && needs.publish-table.result != 'failure'
+    runs-on: ubuntu-latest
+    outputs:
+      rendered: ${{ steps.commit.outputs.rendered }}
+      count: ${{ steps.commit.outputs.count }}
+    env:
+      AUTOBOT_CACHE: ${{ github.workspace }}/.pipeline/cache
+      KOKORO_MODEL: ${{ github.workspace }}/.pipeline/models/kokoro-v1.0.onnx
+      KOKORO_VOICES: ${{ github.workspace }}/.pipeline/models/voices-v1.0.bin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: a2swe/pipeline/requirements.txt
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg
+      - name: Restore the Kokoro model
+        uses: actions/cache@v6
+        with:
+          path: .pipeline/models
+          key: kokoro-onnx-v1.0
+      - name: Fetch and verify the Kokoro model
+        run: |
+          mkdir -p .pipeline/models && cd .pipeline/models
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            [ -f "$f" ] || curl -fsSL --retry 3 -o "$f" "$base/$f"
+          done
+          sha256sum -c - <<'EOF'
+          7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx
+          bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin
+          EOF
+      - name: Install the renderer
+        run: pip install -q -r a2swe/pipeline/requirements.txt
+      - name: Render status videos
+        env:
+          CLAIMS: ${{ needs.intake.outputs.claims }}
+          FORCE: ${{ needs.intake.outputs.force }}
+        run: |
+          args=(--claims "$CLAIMS" --out "$RUNNER_TEMP/out" --commit "$(git rev-parse --short HEAD)")
+          [ "$FORCE" = true ] && args+=(--force)
+          python a2swe/pipeline/render.py "${args[@]}"
+      - name: Commit the videos
+        id: commit
+        run: |
+          out="$RUNNER_TEMP/out"
+          echo "rendered=$(jq -c .rendered "$out/render.json")" >> "$GITHUB_OUTPUT"
+          count=$(jq '.rendered | length' "$out/render.json")
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          [ "$count" -gt 0 ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          message="Render status video: $(jq -r '[.rendered[] | "\(.claim) v\(.revision)"] | join(", ")' "$out/render.json")"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p docs/videos
+            cp "$out"/videos/*.mp4 "$out"/videos/*.json "$out"/videos/*.jpg docs/videos/
+            git add docs/videos
+            git commit -q -m "$message"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 4))
+          done
+          echo "::error::Couldn't push the videos"
+          exit 1
+
+  publish-video:
+    needs: render
+    if: needs.render.outputs.count != '' && needs.render.outputs.count != '0'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  report:
+    needs: [intake, publish-table, render, publish-video]
+    if: always() && needs.intake.outputs.issue != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Post the result on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ needs.intake.outputs.issue }}
+          STATUS: ${{ needs.intake.outputs.status }}
+          MESSAGE: ${{ needs.intake.outputs.message }}
+          RENDERED: ${{ needs.render.outputs.rendered }}
+          TABLE_PAGES: ${{ needs.publish-table.result }}
+          RENDER: ${{ needs.render.result }}
+          VIDEO_PAGES: ${{ needs.publish-video.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 a2swe/pipeline/report.py

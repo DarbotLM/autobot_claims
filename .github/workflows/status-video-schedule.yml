@@ -1,7 +1,7 @@
 name: Status video request
 
-# Opens the render request issue so the a2swe run is picked up on a schedule.
-# Weekly by default. For a daily request, use the second cron line instead.
+# Weekly sweep: renders every claim whose status video is missing or out of date.
+# For a daily sweep, use the second cron line instead.
 on:
   schedule:
     - cron: "0 14 * * 1"
@@ -9,21 +9,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
+  pages: write
+  id-token: write
 
 jobs:
-  open-request:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Open the request when none is open
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh label create regen --color 0E8A16 --description "Regenerate claim status videos" --force
-          open=$(gh issue list --label regen --state open --search "Scheduled status video regen in:title" --json number --jq 'length')
-          if [ "$open" = "0" ]; then
-            gh issue create --title "Scheduled status video regen: $(date -u +%F)" --label regen --body-file a2swe/ISSUE.md
-          fi
+  sweep:
+    uses: ./.github/workflows/claim-pipeline.yml
+    with:
+      claims: changed

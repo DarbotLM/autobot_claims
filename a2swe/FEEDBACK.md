@@ -44,7 +44,11 @@ included in the download.
    app today. Attaching it to an agent needs an endpoint the agent can reach, and a tool that
    accepts the script above and returns the video or a link to it.
 
-## Not done here
+## What this repository does in the meantime
 
-No a2swe command has been run for this repository. The render job itself is not written,
-because items 1 to 3 are open.
+`a2swe/pipeline/` renders the videos on a hosted runner without a2swe. It builds the same script
+from the claim's row (or uses an edited script attached to a regen issue), narrates each sentence
+with Kokoro (kokoro-onnx, voice `af_heart`), draws 1080p30 scenes with Pillow, and encodes with
+ffmpeg. `.github/workflows/claim-pipeline.yml` runs it for new-claim issues, regen issues, the
+weekly sweep and manual runs. Items 1 to 5 above are still open for an a2swe-native render; when
+they close, the render step in that workflow is the one place to swap.
