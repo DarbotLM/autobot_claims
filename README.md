@@ -51,7 +51,7 @@ Geist typeface.
 - Run **Claim pipeline** by hand with `all`, `changed`, or claim numbers.
 - A video is only re-rendered when its script changes, unless the run is forced.
 
-To render locally (Python 3.14, ffmpeg on PATH):
+To render locally (Python 3.13, ffmpeg on PATH; kokoro-onnx 0.6.1 needs Python below 3.14):
 
     pip install -r a2swe/pipeline/requirements.txt
     set KOKORO_MODEL=...\kokoro-v1.0.onnx
