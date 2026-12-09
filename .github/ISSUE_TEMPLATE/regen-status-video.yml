@@ -1,0 +1,22 @@
+name: Regen status video
+description: Ask for a fresh a2swe status video for one claim.
+title: "Regen status video: "
+labels: ["regen"]
+body:
+  - type: input
+    id: claim
+    attributes:
+      label: Claim number
+      placeholder: SAMPLE-1001
+    validations:
+      required: true
+  - type: textarea
+    id: script
+    attributes:
+      label: Script
+      description: Paste the file from "Download script" in the Studio tab, or leave empty to use the claim's row.
+      render: json
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
