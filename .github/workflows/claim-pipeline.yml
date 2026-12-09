@@ -173,7 +173,9 @@ jobs:
 
   publish-video:
     needs: render
-    if: needs.render.outputs.count != '' && needs.render.outputs.count != '0'
+    if: >-
+      always() && needs.render.result == 'success'
+      && needs.render.outputs.count != '' && needs.render.outputs.count != '0'
     permissions:
       contents: read
       pages: write
