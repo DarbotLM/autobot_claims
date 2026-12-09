@@ -1,0 +1,113 @@
+{
+  "claim": "SAMPLE-1005",
+  "file": "videos/SAMPLE-1005.mp4",
+  "seconds": 46.42,
+  "scenes": 5,
+  "voice": "kokoro af_heart",
+  "revision": 1,
+  "renderer": "autobot-status-video/1",
+  "script_sha256": "d9e282d2816ddc7ac3e2aab08919c8c369b627b8c2a3b64471f88467e519798d",
+  "source_commit": "a9cd237",
+  "rendered_at": "2026-12-09T08:16:04Z",
+  "script": {
+    "claim": "SAMPLE-1005",
+    "revision": 1,
+    "scenes": [
+      {
+        "id": "claim",
+        "title": "The claim",
+        "facts": [
+          {
+            "label": "Name",
+            "value": "Lena Fischer"
+          },
+          {
+            "label": "Policy number",
+            "value": "AUTO-48220716"
+          },
+          {
+            "label": "Vehicle",
+            "value": "2018 Toyota Prius"
+          }
+        ],
+        "narration": "Status update for claim SAMPLE-1005, for Lena Fischer. Vehicle: 2018 Toyota Prius."
+      },
+      {
+        "id": "loss",
+        "title": "What happened",
+        "facts": [
+          {
+            "label": "Type of loss",
+            "value": "Theft or vandalism"
+          },
+          {
+            "label": "When it happened",
+            "value": "Nov 11, 2026, 6:00 PM"
+          },
+          {
+            "label": "Where it happened",
+            "value": "NE Alberta St, Portland, OR"
+          },
+          {
+            "label": "Where it was hit",
+            "value": "Not applicable"
+          },
+          {
+            "label": "Who's at fault",
+            "value": "Not determined"
+          }
+        ],
+        "narration": "Theft or vandalism was reported for Nov 11, 2026 at NE Alberta St, Portland, OR. Point of impact: Not applicable. Fault: Not determined."
+      },
+      {
+        "id": "standing",
+        "title": "Where it stands",
+        "facts": [
+          {
+            "label": "Stage",
+            "value": "Inspection"
+          },
+          {
+            "label": "The plan",
+            "value": "Repair"
+          },
+          {
+            "label": "How we estimate it",
+            "value": "Shop of choice"
+          },
+          {
+            "label": "Repair shop",
+            "value": "Alberta Street Auto Repair"
+          }
+        ],
+        "narration": "This claim is in Inspection, step 2 of 6. The plan is Repair. Repair shop: Alberta Street Auto Repair."
+      },
+      {
+        "id": "money",
+        "title": "The money",
+        "facts": [
+          {
+            "label": "Amount asked for",
+            "value": "2,300.00"
+          },
+          {
+            "label": "Deductible",
+            "value": "500.00"
+          }
+        ],
+        "narration": "Amount asked for: 2,300.00. Deductible: 500.00."
+      },
+      {
+        "id": "next",
+        "title": "What's next",
+        "facts": [
+          {
+            "label": "Flag 1",
+            "value": "Needs a rental"
+          }
+        ],
+        "narration": "Needs attention: Needs a rental. Next step: move to Estimate."
+      }
+    ]
+  }
+}

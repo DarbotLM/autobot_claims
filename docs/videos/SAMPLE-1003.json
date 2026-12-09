@@ -1,0 +1,108 @@
+{
+  "claim": "SAMPLE-1003",
+  "file": "videos/SAMPLE-1003.mp4",
+  "seconds": 48.59,
+  "scenes": 5,
+  "voice": "kokoro af_heart",
+  "revision": 1,
+  "renderer": "autobot-status-video/1",
+  "script_sha256": "4881cb0a8b25815ff9dbc29123754c1c2d9988172e05a32737b12916268ff6c7",
+  "source_commit": "a9cd237",
+  "rendered_at": "2026-12-09T08:14:25Z",
+  "script": {
+    "claim": "SAMPLE-1003",
+    "revision": 1,
+    "scenes": [
+      {
+        "id": "claim",
+        "title": "The claim",
+        "facts": [
+          {
+            "label": "Name",
+            "value": "Priya Raman"
+          },
+          {
+            "label": "Policy number",
+            "value": "AUTO-66309158"
+          },
+          {
+            "label": "Vehicle",
+            "value": "2021 Ford F-150 XLT"
+          }
+        ],
+        "narration": "Status update for claim SAMPLE-1003, for Priya Raman. Vehicle: 2021 Ford F-150 XLT."
+      },
+      {
+        "id": "loss",
+        "title": "What happened",
+        "facts": [
+          {
+            "label": "Type of loss",
+            "value": "Weather"
+          },
+          {
+            "label": "When it happened",
+            "value": "Nov 9, 2026, 7:30 AM"
+          },
+          {
+            "label": "Where it happened",
+            "value": "Residential driveway, Spokane, WA"
+          },
+          {
+            "label": "Where it was hit",
+            "value": "Multiple areas"
+          },
+          {
+            "label": "Who's at fault",
+            "value": "Not determined"
+          }
+        ],
+        "narration": "Weather was reported for Nov 9, 2026 at Residential driveway, Spokane, WA. Point of impact: Multiple areas. Fault: Not determined."
+      },
+      {
+        "id": "standing",
+        "title": "Where it stands",
+        "facts": [
+          {
+            "label": "Stage",
+            "value": "Estimate"
+          },
+          {
+            "label": "The plan",
+            "value": "Payment without repair"
+          },
+          {
+            "label": "How we estimate it",
+            "value": "Photo estimate"
+          }
+        ],
+        "narration": "This claim is in Estimate, step 3 of 6. The plan is Payment without repair."
+      },
+      {
+        "id": "money",
+        "title": "The money",
+        "facts": [
+          {
+            "label": "Amount asked for",
+            "value": "3,100.00"
+          },
+          {
+            "label": "Adjuster's estimate",
+            "value": "2,640.00"
+          },
+          {
+            "label": "Deductible",
+            "value": "250.00"
+          }
+        ],
+        "narration": "Amount asked for: 3,100.00. Adjuster's estimate: 2,640.00. Deductible: 250.00."
+      },
+      {
+        "id": "next",
+        "title": "What's next",
+        "facts": [],
+        "narration": "Nothing is flagged for attention. Next step: move to Repair."
+      }
+    ]
+  }
+}

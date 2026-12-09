@@ -1,0 +1,92 @@
+{
+  "claim": "SAMPLE-1006",
+  "file": "videos/SAMPLE-1006.mp4",
+  "seconds": 40.2,
+  "scenes": 5,
+  "voice": "kokoro af_heart",
+  "revision": 1,
+  "renderer": "autobot-status-video/1",
+  "script_sha256": "ffa42954830e47a219c3f5c05e6065a06dc08220b7e3c804b2635696c1d1499d",
+  "source_commit": "a9cd237",
+  "rendered_at": "2026-12-09T08:16:42Z",
+  "script": {
+    "claim": "SAMPLE-1006",
+    "revision": 1,
+    "scenes": [
+      {
+        "id": "claim",
+        "title": "The claim",
+        "facts": [
+          {
+            "label": "Name",
+            "value": "Grace Lindqvist"
+          },
+          {
+            "label": "Policy number",
+            "value": "AUTO-39957402"
+          },
+          {
+            "label": "Vehicle",
+            "value": "2023 Hyundai Ioniq 5 SEL"
+          }
+        ],
+        "narration": "Status update for claim SAMPLE-1006, for Grace Lindqvist. Vehicle: 2023 Hyundai Ioniq 5 SEL."
+      },
+      {
+        "id": "loss",
+        "title": "What happened",
+        "facts": [
+          {
+            "label": "Type of loss",
+            "value": "Accident"
+          },
+          {
+            "label": "When it happened",
+            "value": "Nov 16, 2026, 5:20 AM"
+          },
+          {
+            "label": "Where it happened",
+            "value": "Grocery store parking lot, Kirkland, WA"
+          },
+          {
+            "label": "Where it was hit",
+            "value": "Passenger side"
+          },
+          {
+            "label": "Who's at fault",
+            "value": "Not determined"
+          }
+        ],
+        "narration": "Accident was reported for Nov 16, 2026 at Grocery store parking lot, Kirkland, WA. Point of impact: Passenger side. Fault: Not determined."
+      },
+      {
+        "id": "standing",
+        "title": "Where it stands",
+        "facts": [
+          {
+            "label": "Stage",
+            "value": "Reported"
+          }
+        ],
+        "narration": "This claim is in Reported, step 1 of 6."
+      },
+      {
+        "id": "money",
+        "title": "The money",
+        "facts": [
+          {
+            "label": "Deductible",
+            "value": "500.00"
+          }
+        ],
+        "narration": "Deductible: 500.00."
+      },
+      {
+        "id": "next",
+        "title": "What's next",
+        "facts": [],
+        "narration": "Nothing is flagged for attention. Next step: move to Inspection."
+      }
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "claim": "SAMPLE-1002",
+  "file": "videos/SAMPLE-1002.mp4",
+  "seconds": 51.89,
+  "scenes": 5,
+  "voice": "kokoro af_heart",
+  "revision": 1,
+  "renderer": "autobot-status-video/1",
+  "script_sha256": "dc4a9ea7224e8dc422e3093f9d7e09a0556703035cdad20d084cd2be5414f651",
+  "source_commit": "a9cd237",
+  "rendered_at": "2026-12-09T08:13:34Z",
+  "script": {
+    "claim": "SAMPLE-1002",
+    "revision": 1,
+    "scenes": [
+      {
+        "id": "claim",
+        "title": "The claim",
+        "facts": [
+          {
+            "label": "Name",
+            "value": "Daniel Reyes"
+          },
+          {
+            "label": "Policy number",
+            "value": "AUTO-77120934"
+          },
+          {
+            "label": "Vehicle",
+            "value": "2020 Honda Civic EX"
+          }
+        ],
+        "narration": "Status update for claim SAMPLE-1002, for Daniel Reyes. Vehicle: 2020 Honda Civic EX."
+      },
+      {
+        "id": "loss",
+        "title": "What happened",
+        "facts": [
+          {
+            "label": "Type of loss",
+            "value": "Glass"
+          },
+          {
+            "label": "When it happened",
+            "value": "Oct 20, 2026, 1:15 AM"
+          },
+          {
+            "label": "Where it happened",
+            "value": "SR-520 eastbound, Bellevue, WA"
+          },
+          {
+            "label": "Where it was hit",
+            "value": "Glass"
+          },
+          {
+            "label": "Who's at fault",
+            "value": "Not determined"
+          }
+        ],
+        "narration": "Glass was reported for Oct 20, 2026 at SR-520 eastbound, Bellevue, WA. Point of impact: Glass. Fault: Not determined."
+      },
+      {
+        "id": "standing",
+        "title": "Where it stands",
+        "facts": [
+          {
+            "label": "Stage",
+            "value": "Closed"
+          },
+          {
+            "label": "The plan",
+            "value": "Glass repair"
+          },
+          {
+            "label": "How we estimate it",
+            "value": "Shop of choice"
+          },
+          {
+            "label": "Repair shop",
+            "value": "ClearView Auto Glass"
+          },
+          {
+            "label": "Outcome",
+            "value": "Approved"
+          }
+        ],
+        "narration": "This claim is closed, with the outcome Approved. The plan is Glass repair. Repair shop: ClearView Auto Glass."
+      },
+      {
+        "id": "money",
+        "title": "The money",
+        "facts": [
+          {
+            "label": "Amount asked for",
+            "value": "140.00"
+          },
+          {
+            "label": "Adjuster's estimate",
+            "value": "140.00"
+          },
+          {
+            "label": "Amount paid",
+            "value": "140.00"
+          },
+          {
+            "label": "Deductible",
+            "value": "0.00"
+          }
+        ],
+        "narration": "Amount asked for: 140.00. Adjuster's estimate: 140.00. Amount paid: 140.00. Deductible: 0.00."
+      },
+      {
+        "id": "next",
+        "title": "What's next",
+        "facts": [],
+        "narration": "Nothing is flagged for attention. No further steps. The claim is closed."
+      }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "claim": "SAMPLE-1004",
+  "file": "videos/SAMPLE-1004.mp4",
+  "seconds": 49.96,
+  "scenes": 5,
+  "voice": "kokoro af_heart",
+  "revision": 1,
+  "renderer": "autobot-status-video/1",
+  "script_sha256": "7d4229811e210770870f21ce9e5bc0ac7923a76c4bbe02fb38311ee829be3521",
+  "source_commit": "a9cd237",
+  "rendered_at": "2026-12-09T08:15:19Z",
+  "script": {
+    "claim": "SAMPLE-1004",
+    "revision": 1,
+    "scenes": [
+      {
+        "id": "claim",
+        "title": "The claim",
+        "facts": [
+          {
+            "label": "Name",
+            "value": "Tom Halvorsen"
+          },
+          {
+            "label": "Policy number",
+            "value": "AUTO-51873340"
+          },
+          {
+            "label": "Vehicle",
+            "value": "2019 Subaru Outback Premium"
+          }
+        ],
+        "narration": "Status update for claim SAMPLE-1004, for Tom Halvorsen. Vehicle: 2019 Subaru Outback Premium."
+      },
+      {
+        "id": "loss",
+        "title": "What happened",
+        "facts": [
+          {
+            "label": "Type of loss",
+            "value": "Accident"
+          },
+          {
+            "label": "When it happened",
+            "value": "Oct 27, 2026, 12:50 AM"
+          },
+          {
+            "label": "Where it happened",
+            "value": "S 38th St and Pacific Ave, Tacoma, WA"
+          },
+          {
+            "label": "Where it was hit",
+            "value": "Driver side"
+          },
+          {
+            "label": "Who's at fault",
+            "value": "Shared"
+          }
+        ],
+        "narration": "Accident was reported for Oct 27, 2026 at S 38th St and Pacific Ave, Tacoma, WA. Point of impact: Driver side. Fault: Shared."
+      },
+      {
+        "id": "standing",
+        "title": "Where it stands",
+        "facts": [
+          {
+            "label": "Stage",
+            "value": "Settlement"
+          },
+          {
+            "label": "The plan",
+            "value": "Total loss"
+          },
+          {
+            "label": "How we estimate it",
+            "value": "Drive-in inspection"
+          }
+        ],
+        "narration": "This claim is in Settlement, step 5 of 6. The plan is Total loss."
+      },
+      {
+        "id": "money",
+        "title": "The money",
+        "facts": [
+          {
+            "label": "Amount asked for",
+            "value": "21,000.00"
+          },
+          {
+            "label": "Adjuster's estimate",
+            "value": "18,450.00"
+          },
+          {
+            "label": "Deductible",
+            "value": "1,000.00"
+          }
+        ],
+        "narration": "Amount asked for: 21,000.00. Adjuster's estimate: 18,450.00. Deductible: 1,000.00."
+      },
+      {
+        "id": "next",
+        "title": "What's next",
+        "facts": [
+          {
+            "label": "Flag 1",
+            "value": "Someone was hurt"
+          },
+          {
+            "label": "Flag 2",
+            "value": "Needs a rental"
+          }
+        ],
+        "narration": "Needs attention: Someone was hurt; Needs a rental. Next step: move to Closed."
+      }
+    ]
+  }
+}
