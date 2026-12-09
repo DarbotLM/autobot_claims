@@ -48,7 +48,11 @@ def from_issue(event: dict) -> dict:
     if action == "edited" and "body" not in event.get("changes", {}):
         return result
     result["kind"] = kind
-    if issue.get("author_association") not in TRUSTED and APPROVED not in labels:
+    # Event payloads report private org members as outsiders, so the workflow also passes the
+    # author's real repository permission.
+    permission = os.environ.get("AUTHOR_PERMISSION", "").strip().lower()
+    if (issue.get("author_association") not in TRUSTED and permission not in ("admin", "maintain", "write")
+            and APPROVED not in labels):
         result["status"] = "waiting"
         if action == "opened":
             result["message"] = ("Thanks. A maintainer needs to add the `approved` label before this is "

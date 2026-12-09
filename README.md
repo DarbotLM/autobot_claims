@@ -36,6 +36,8 @@ Issues from people who aren't members or collaborators wait until a maintainer a
 | `.github/workflows/claim-pipeline.yml` | New claim and regen issues, manual runs. |
 | `.github/workflows/status-video-schedule.yml` | Weekly sweep: renders any video that is missing or out of date. |
 | `.github/workflows/pages.yml` | Deploys `docs/` to Pages. |
+| `.github/workflows/assign-copilot.yml` | Assigns every new issue to the Copilot coding agent. Needs the `COPILOT_ASSIGN_TOKEN` secret. |
+| `.github/copilot-instructions.md` | How Copilot should work in this repository. |
 
 ## Status videos
 
