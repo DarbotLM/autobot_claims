@@ -27,6 +27,9 @@ def main() -> int:
     lines, close = [], False
     if status == "waiting":
         lines = [message]
+    elif status == "review":
+        lines = [message]
+        subprocess.run(["gh", "issue", "edit", issue, "--add-label", "needs-review"], check=True)
     elif status == "rejected":
         lines = [message, "", "Edit this issue to fix it and the pipeline runs again."]
     else:
@@ -52,6 +55,7 @@ def main() -> int:
     subprocess.run(["gh", "issue", "comment", issue, "--body-file", "-"], input="\n".join(lines),
                    text=True, check=True)
     if close:
+        subprocess.run(["gh", "issue", "edit", issue, "--remove-label", "needs-review"], check=False)
         subprocess.run(["gh", "issue", "close", issue, "--reason", "completed"], check=True)
     return 0
 

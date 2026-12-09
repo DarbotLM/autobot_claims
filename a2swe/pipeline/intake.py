@@ -91,6 +91,13 @@ def from_issue(event: dict) -> dict:
         result.update(status="rejected", message="This claim wasn't published:\n\n" + "\n".join(
             f"- {p}" for p in problems))
         return result
+    state = C.review_state(row)
+    if state and APPROVED not in labels:
+        result.update(status="review", message=(
+            f"**{row['autobot_claim_number']}** happened in {state}, where policies can differ, so it goes to a "
+            f"person before it continues. Review the claim record above, then add the `approved` label to publish "
+            f"it and render its status video. Edit the issue first if anything needs to change."))
+        return result
 
     header, rows = C.read_table()
     number = row["autobot_claim_number"]

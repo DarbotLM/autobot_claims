@@ -21,6 +21,11 @@ Page: https://darbotlm.github.io/autobot_claims/
 Issues from people who aren't members or collaborators wait until a maintainer adds the
 `approved` label.
 
+Claims that happened in New York (a location ending in `NY` or naming New York) always go to a
+person first, because New York policies can differ. The pipeline labels the issue
+`needs-review` and explains why; adding the `approved` label publishes the claim and renders its
+video. Other states continue automatically.
+
 ## What is here
 
 | Path | What it is |
