@@ -1,0 +1,88 @@
+{
+  "claim": "SAMPLE-1101",
+  "file": "videos/SAMPLE-1101.mp4",
+  "seconds": 38.13,
+  "scenes": 5,
+  "voice": "kokoro af_heart",
+  "revision": 1,
+  "renderer": "autobot-status-video/1",
+  "script_sha256": "24882c720adacff5237195861a70c8798253dfea592abc00d8ca704b08cd4f6b",
+  "source_commit": "91437dd",
+  "rendered_at": "2026-12-10T21:57:04Z",
+  "script": {
+    "claim": "SAMPLE-1101",
+    "revision": 1,
+    "scenes": [
+      {
+        "id": "claim",
+        "title": "The claim",
+        "facts": [
+          {
+            "label": "Name",
+            "value": "Maya Okafor"
+          },
+          {
+            "label": "Policy number",
+            "value": "AUTO-90412277"
+          },
+          {
+            "label": "Vehicle",
+            "value": "2022 Toyota RAV4 XLE"
+          }
+        ],
+        "narration": "Status update for claim SAMPLE-1101, for Maya Okafor. Vehicle: 2022 Toyota RAV4 XLE."
+      },
+      {
+        "id": "loss",
+        "title": "What happened",
+        "facts": [
+          {
+            "label": "Type of loss",
+            "value": "Accident"
+          },
+          {
+            "label": "When it happened",
+            "value": "Dec 9, 2026, 8:20 AM"
+          },
+          {
+            "label": "Where it happened",
+            "value": "Bellevue Square garage, level P3, Bellevue, WA"
+          },
+          {
+            "label": "Where it was hit",
+            "value": "Rear"
+          }
+        ],
+        "narration": "Accident was reported for Dec 9, 2026 at Bellevue Square garage, level P3, Bellevue, WA. Point of impact: Rear."
+      },
+      {
+        "id": "standing",
+        "title": "Where it stands",
+        "facts": [
+          {
+            "label": "Stage",
+            "value": "Reported"
+          }
+        ],
+        "narration": "This claim is in Reported, step 1 of 6."
+      },
+      {
+        "id": "money",
+        "title": "The money",
+        "facts": [],
+        "narration": "No amounts are on file yet."
+      },
+      {
+        "id": "next",
+        "title": "What's next",
+        "facts": [
+          {
+            "label": "Flag 1",
+            "value": "Needs a rental"
+          }
+        ],
+        "narration": "Needs attention: Needs a rental. Next step: move to Inspection."
+      }
+    ]
+  }
+}
