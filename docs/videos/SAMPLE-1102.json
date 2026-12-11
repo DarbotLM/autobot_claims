@@ -1,0 +1,88 @@
+{
+  "claim": "SAMPLE-1102",
+  "file": "videos/SAMPLE-1102.mp4",
+  "seconds": 39.37,
+  "scenes": 5,
+  "voice": "kokoro af_heart",
+  "revision": 1,
+  "renderer": "autobot-status-video/1",
+  "script_sha256": "fe4b3129794c4a8bee65df9cd8558da7c21e197da050185bb535be11f4ee9da3",
+  "source_commit": "5c2e641",
+  "rendered_at": "2026-12-10T22:14:32Z",
+  "script": {
+    "claim": "SAMPLE-1102",
+    "revision": 1,
+    "scenes": [
+      {
+        "id": "claim",
+        "title": "The claim",
+        "facts": [
+          {
+            "label": "Name",
+            "value": "Andre Whitfield"
+          },
+          {
+            "label": "Policy number",
+            "value": "AUTO-44172093"
+          },
+          {
+            "label": "Vehicle",
+            "value": "2022 Honda Accord EX"
+          }
+        ],
+        "narration": "Status update for claim SAMPLE-1102, for Andre Whitfield. Vehicle: 2022 Honda Accord EX."
+      },
+      {
+        "id": "loss",
+        "title": "What happened",
+        "facts": [
+          {
+            "label": "Type of loss",
+            "value": "Accident"
+          },
+          {
+            "label": "When it happened",
+            "value": "Dec 8, 2026, 5:40 PM"
+          },
+          {
+            "label": "Where it happened",
+            "value": "Brooklyn-Queens Expressway eastbound near Atlantic Ave, Brooklyn, NY"
+          },
+          {
+            "label": "Where it was hit",
+            "value": "Rear"
+          }
+        ],
+        "narration": "Accident was reported for Dec 8, 2026 at Brooklyn-Queens Expressway eastbound near Atlantic Ave, Brooklyn, NY. Point of impact: Rear."
+      },
+      {
+        "id": "standing",
+        "title": "Where it stands",
+        "facts": [
+          {
+            "label": "Stage",
+            "value": "Reported"
+          }
+        ],
+        "narration": "This claim is in Reported, step 1 of 6."
+      },
+      {
+        "id": "money",
+        "title": "The money",
+        "facts": [],
+        "narration": "No amounts are on file yet."
+      },
+      {
+        "id": "next",
+        "title": "What's next",
+        "facts": [
+          {
+            "label": "Flag 1",
+            "value": "Needs a rental"
+          }
+        ],
+        "narration": "Needs attention: Needs a rental. Next step: move to Inspection."
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+name: Assign Copilot
+
+# Every new issue goes to the Copilot coding agent. GitHub only lets a user token assign Copilot,
+# so this needs the COPILOT_ASSIGN_TOKEN secret (fine-grained PAT: issues, pull requests,
+# contents and actions read/write on this repository). Without it the run warns and stops.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign the issue to Copilot
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+          LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::COPILOT_ASSIGN_TOKEN isn't set, so issue #$ISSUE wasn't assigned to Copilot."
+            exit 0
+          fi
+          shopt -s nocasematch
+          if [[ ",$LABELS," == *",new-claim,"* || "$TITLE" == "New claim"* ]]; then
+            note="The Claim pipeline workflow publishes this claim and renders its status video, then comments here. Don't edit claims.csv or docs/videos by hand. Check the pipeline run for this issue: if it succeeded, confirm the claim is on the page and the video plays, and close without changes. If the claim was rejected or a job failed, fix the cause in a2swe/pipeline or the workflows, and explain what was wrong."
+          elif [[ ",$LABELS," == *",regen,"* || "$TITLE" == "Regen status video"* ]]; then
+            note="The Claim pipeline workflow renders this video and comments here. Don't commit videos by hand. If the run failed or the video is wrong, fix the cause in a2swe/pipeline/render.py or the workflows."
+          else
+            note="Follow .github/copilot-instructions.md."
+          fi
+          body=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg note "$note" \
+            '{assignees: ["copilot-swe-agent[bot]"], agent_assignment: {target_repo: $repo, base_branch: "main", custom_instructions: $note}}')
+          if ! echo "$body" | gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE/assignees" --input - --silent; then
+            echo "::notice::Retrying without agent instructions."
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE/assignees" -f 'assignees[]=copilot-swe-agent[bot]' --silent
+          fi
+          assigned=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '[.assignees[].login] | join(",")')
+          echo "Assignees on #$ISSUE: $assigned"
+          [[ "$assigned" == *opilot* ]] || { echo "::error::Copilot wasn't assigned to #$ISSUE."; exit 1; }

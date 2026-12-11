@@ -8,6 +8,11 @@ on:
     paths: ["docs/**"]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      artifact:
+        description: Pages artifact name; must be unique when one run deploys more than once
+        type: string
+        default: github-pages
 
 permissions:
   contents: read
@@ -32,5 +37,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
+          name: ${{ inputs.artifact || 'github-pages' }}
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ inputs.artifact || 'github-pages' }}

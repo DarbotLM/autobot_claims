@@ -7,8 +7,8 @@
   "revision": 1,
   "renderer": "autobot-status-video/1",
   "script_sha256": "c67938cbaf408d8817edb6290849ed488f8b90a48b990648b4f60c75a87cda0a",
-  "source_commit": "a9cd237",
-  "rendered_at": "2026-12-09T08:12:38Z",
+  "source_commit": "44c45d8",
+  "rendered_at": "2026-12-09T08:24:47Z",
   "script": {
     "claim": "SAMPLE-1001",
     "revision": 1,

@@ -254,6 +254,21 @@ def video_name(number: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]+", "-", number.strip()).strip("-") or "claim"
 
 
+REVIEW_STATES = {"NY": "New York"}
+
+
+def review_state(record: dict[str, object]) -> str | None:
+    """The state whose claims need a human review before they continue, read from the loss location."""
+    place = str(record.get("autobot_loss_location") or "").strip()
+    code = re.search(r",\s*([A-Z]{2})\.?\s*(?:\d{5}(?:-\d{4})?)?$", place)
+    if code and code.group(1) in REVIEW_STATES:
+        return REVIEW_STATES[code.group(1)]
+    for name in REVIEW_STATES.values():
+        if re.search(rf"\b{name}\s*(?:State)?\s*$", place, re.I) or re.search(rf",\s*{name}\b", place, re.I):
+            return name
+    return None
+
+
 def build_script(record: dict[str, object], revision: int = 1) -> dict[str, object]:
     """The Studio tab's status script (scenes, facts and narration) for one claim."""
     number = claim_number(record)
@@ -317,6 +332,189 @@ def build_script(record: dict[str, object], revision: int = 1) -> dict[str, obje
         ],
     }
 
+
+# ------------------------------------------------------- status explainer
+
+_STATES = {"WA": "Washington", "OR": "Oregon", "ID": "Idaho", "CA": "California"}
+_STREETS = {"St": "Street", "Ave": "Avenue", "Blvd": "Boulevard", "Rd": "Road", "Hwy": "Highway",
+            "Dr": "Drive", "Pkwy": "Parkway", "Ln": "Lane", "Ct": "Court", "Pl": "Place"}
+_DIRECTIONS = {"N": "North", "S": "South", "E": "East", "W": "West",
+               "NE": "Northeast", "NW": "Northwest", "SE": "Southeast", "SW": "Southwest"}
+
+
+def _day(value: object) -> str | None:
+    moment = parse_when(value)
+    if not moment:
+        return None
+    local = moment.astimezone(LOCAL_TZ)
+    return f"{local:%B} {local.day}, {local.year}"
+
+
+def _clock(value: object) -> str | None:
+    moment = parse_when(value)
+    return _hour(moment.astimezone(LOCAL_TZ)) if moment else None
+
+
+def _sentence(text: str) -> str:
+    text = text.strip()
+    return text if text.endswith((".", "!", "?")) else text + "."
+
+
+def spoken_text(text: str) -> str:
+    """Rewrite written claim copy so the voice reads it the way a person would."""
+    def code(match: re.Match) -> str:
+        letters, number = match.group(1), match.group(2)
+        word = " ".join(letters) if len(letters) <= 3 else letters.capitalize()
+        return f"{word} {' '.join(number) if len(number) >= 4 else number}"
+    text = re.sub(r"\b([A-Z]{1,12})-(\d+)\b", code, text)
+    text = re.sub(r"\b(" + "|".join(_DIRECTIONS) + r")(?= \d| [A-Z][a-z])", lambda m: _DIRECTIONS[m.group(1)], text)
+    text = re.sub(r"\b(" + "|".join(_STREETS) + r")\b(?=[ ,.]|$)", lambda m: _STREETS[m.group(1)], text)
+    text = re.sub(r", (" + "|".join(_STATES) + r")\b", lambda m: ", " + _STATES[m.group(1)], text)
+    text = re.sub(r"\$(\d{1,3}(?:,\d{3})*)\.00\b", r"\1 dollars", text)
+    text = re.sub(r"\$(\d{1,3}(?:,\d{3})*)\.(\d{2})\b", r"\1 dollars and \2 cents", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def build_explainer(record: dict[str, object]) -> list[str]:
+    """A spoken status explainer, one paragraph per topic, using only what the claim record holds."""
+    number = claim_number(record)
+    title = display(record, "autobot_name")
+    name = display(record, "autobot_claimant_name")
+    first = name.split()[0] if name else None
+    vehicle = display(record, "autobot_vehicle")
+    loss = display(record, "autobot_loss_category")
+    place = display(record, "autobot_loss_location")
+    impact = display(record, "autobot_point_of_impact")
+    channel = display(record, "autobot_reporting_channel")
+    stage = stage_of(record)
+    upcoming = next_stage(stage)
+    paragraphs = []
+
+    opener = f"Here's the latest on claim {number}"
+    opener += f", {title}" if title and title != number else ""
+    opener += f", for {name}." if name else "."
+    paragraphs.append(opener)
+
+    day = _day(record.get("autobot_date_of_loss"))
+    what = []
+    happened = {"Accident": "was in an accident", "Glass": "had glass damage",
+                "Theft or vandalism": "was hit by theft or vandalism", "Fire": "was damaged by fire",
+                "Weather": "was damaged by weather"}.get(loss or "", "had a loss")
+    lead = f"On {day}, " if day else ""
+    subject = f"the {vehicle}" if vehicle else "the vehicle"
+    what.append(_sentence(lead + (subject if lead else subject.capitalize()) + f" {happened}"))
+    if place:
+        what.append(_sentence(f"Location: {place}"))
+    if impact and impact != "Not applicable":
+        what.append(f"The damage is to the {impact.lower()}." if impact not in ("Multiple areas",) else
+                    "The damage covers multiple areas of the vehicle.")
+    story = str(record.get("autobot_description") or "").strip()
+    if story:
+        what.append(f"The report says: {_sentence(story)}")
+    reported_day = _day(record.get("autobot_first_notice_of_loss_date"))
+    if reported_day:
+        when = "the same day" if reported_day == day else f"on {reported_day}"
+        how = {"Phone": " by phone", "Website": " on the website", "Virtual agent": " through the virtual agent",
+               "Mobile": " in the mobile app", "Agent": " through an agent"}.get(channel or "", "")
+        what.append(f"It was reported {when}{how}.")
+    if display(record, "autobot_police_report_number"):
+        what.append("A police report is on file.")
+    if record.get("autobot_injuries_reported") is True:
+        what.append("Injuries were reported.")
+    paragraphs.append(" ".join(what))
+
+    standing = []
+    if stage is None:
+        standing.append("The claim doesn't have a stage yet.")
+    elif stage == CLOSED:
+        outcome = display(record, "autobot_resolved_state")
+        closed_on = _day(record.get("autobot_resolved_date"))
+        standing.append(_sentence("The claim is closed" + (f" as of {closed_on}" if closed_on else "")
+                                  + (f", with the outcome {outcome.lower()}" if outcome else "")))
+        if display(record, "autobot_rejection_reason"):
+            standing.append(f"The reason given: {_sentence(display(record, 'autobot_rejection_reason'))}")
+    else:
+        standing.append(f"The claim is in {STAGE[stage]}, step {STAGES.index(stage) + 1} of {len(STAGES)}.")
+    fault = display(record, "autobot_fault")
+    if fault:
+        standing.append({"Not determined": "Fault hasn't been determined.",
+                         "Insured at fault": "Fault rests with our insured.",
+                         "Other party at fault": "The other party is at fault.",
+                         "Shared": "Fault is shared."}.get(fault, f"Fault: {fault}."))
+    coverage = display(record, "autobot_primary_coverage")
+    if coverage:
+        standing.append(f"{coverage} coverage applies.")
+    plan = display(record, "autobot_resolution_path")
+    shop = display(record, "autobot_repair_shop")
+    method = display(record, "autobot_estimate_method")
+    if plan:
+        standing.append(_sentence({"Repair": "The plan is to repair the vehicle",
+                                   "Payment without repair": "The plan is a payment without repair",
+                                   "Total loss": "The vehicle is being handled as a total loss",
+                                   "Glass repair": "The plan is a glass repair",
+                                   "Glass replacement": "The plan is a glass replacement"}.get(plan, f"The plan: {plan}")
+                                  + (f" at {shop}" if shop else "")))
+    elif shop:
+        standing.append(f"The repair shop is {shop}.")
+    if method:
+        standing.append({"Photo estimate": "The estimate is based on photos.",
+                         "Network shop": "A network shop is handling the estimate.",
+                         "Shop of choice": "The customer's shop of choice is handling the estimate.",
+                         "Drive-in inspection": "The estimate comes from a drive-in inspection."}.get(
+                             method, f"Estimate method: {method}."))
+    inspected = _day(record.get("autobot_assessment_date"))
+    if inspected:
+        standing.append(f"The vehicle was inspected on {inspected}.")
+    paragraphs.append(" ".join(standing))
+
+    notes = str(record.get("autobot_claim_guideline") or "").strip()
+    if notes:
+        paragraphs.append(f"Handling notes: {_sentence(notes)}")
+
+    money = []
+    amount = lambda column: (f"${format_money(float(record[column]))}"
+                             if isinstance(record.get(column), (int, float)) else None)
+    asked, estimate, paid = amount("autobot_amount_requested"), amount("autobot_amount_adjuster_submitted"), amount(
+        "autobot_amount_paid")
+    deductible, acv = amount("autobot_deductible_amount"), amount("autobot_actual_cash_value")
+    if asked:
+        money.append(f"{first or 'The claimant'} asked for {asked}.")
+    if estimate:
+        money.append(f"The adjuster's estimate is {estimate}.")
+    if acv:
+        money.append(f"The vehicle's actual cash value is {acv}.")
+    if deductible == "$0.00":
+        money.append("There's no deductible.")
+    elif deductible:
+        recovery = display(record, "autobot_deductible_recovery")
+        line = f"The deductible is {deductible}"
+        line += {"Pursuing": ", and recovering it is in progress", "Recovered": ", and it has been recovered",
+                 "Partly recovered": ", and part of it has been recovered",
+                 "Not recovered": ", and it was not recovered"}.get(recovery or "", "")
+        money.append(line + ".")
+    if paid:
+        money.append(f"{paid} has been paid.")
+    elif asked or estimate:
+        money.append("No payment is recorded yet.")
+    if money:
+        paragraphs.append(" ".join(money))
+
+    closing = []
+    if record.get("autobot_rental_needed") is True:
+        closing.append(f"{first or 'The claimant'} needs a rental car.")
+    missing = [c.label.lower() for c in COLUMNS if c.required and display(record, c.name) is None]
+    if missing:
+        closing.append(f"Still missing: {', '.join(missing)}.")
+    if stage is None:
+        closing.append("Next step: set a stage for this claim.")
+    elif upcoming is None:
+        closing.append("There are no further steps.")
+    else:
+        closing.append("Next step: " + {"Inspection": "inspecting the vehicle.", "Estimate": "the estimate.",
+                                         "Repair": "repairs.", "Settlement": "settlement.",
+                                         "Closed": "closing the claim."}[STAGE[upcoming]])
+    paragraphs.append(" ".join(closing))
+    return paragraphs
 
 # ------------------------------------------------------------ issue reading
 

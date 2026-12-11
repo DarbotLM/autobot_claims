@@ -1,14 +1,14 @@
 {
   "claim": "SAMPLE-1006",
   "file": "videos/SAMPLE-1006.mp4",
-  "seconds": 40.2,
+  "seconds": 40.22,
   "scenes": 5,
   "voice": "kokoro af_heart",
   "revision": 1,
   "renderer": "autobot-status-video/1",
   "script_sha256": "ffa42954830e47a219c3f5c05e6065a06dc08220b7e3c804b2635696c1d1499d",
-  "source_commit": "a9cd237",
-  "rendered_at": "2026-12-09T08:16:42Z",
+  "source_commit": "44c45d8",
+  "rendered_at": "2026-12-09T08:27:57Z",
   "script": {
     "claim": "SAMPLE-1006",
     "revision": 1,

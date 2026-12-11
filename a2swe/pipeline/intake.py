@@ -48,7 +48,11 @@ def from_issue(event: dict) -> dict:
     if action == "edited" and "body" not in event.get("changes", {}):
         return result
     result["kind"] = kind
-    if issue.get("author_association") not in TRUSTED and APPROVED not in labels:
+    # Event payloads report private org members as outsiders, so the workflow also passes the
+    # author's real repository permission.
+    permission = os.environ.get("AUTHOR_PERMISSION", "").strip().lower()
+    if (issue.get("author_association") not in TRUSTED and permission not in ("admin", "maintain", "write")
+            and APPROVED not in labels):
         result["status"] = "waiting"
         if action == "opened":
             result["message"] = ("Thanks. A maintainer needs to add the `approved` label before this is "
@@ -86,6 +90,13 @@ def from_issue(event: dict) -> dict:
     if problems:
         result.update(status="rejected", message="This claim wasn't published:\n\n" + "\n".join(
             f"- {p}" for p in problems))
+        return result
+    state = C.review_state(row)
+    if state and APPROVED not in labels:
+        result.update(status="review", message=(
+            f"**{row['autobot_claim_number']}** happened in {state}, where policies can differ, so it goes to a "
+            f"person before it continues. Review the claim record above, then add the `approved` label to publish "
+            f"it and render its status video. Edit the issue first if anything needs to change."))
         return result
 
     header, rows = C.read_table()

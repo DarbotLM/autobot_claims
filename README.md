@@ -21,6 +21,11 @@ Page: https://darbotlm.github.io/autobot_claims/
 Issues from people who aren't members or collaborators wait until a maintainer adds the
 `approved` label.
 
+Claims that happened in New York (a location ending in `NY` or naming New York) always go to a
+person first, because New York policies can differ. The pipeline labels the issue
+`needs-review` and explains why; adding the `approved` label publishes the claim and renders its
+video. Other states continue automatically.
+
 ## What is here
 
 | Path | What it is |
@@ -36,6 +41,8 @@ Issues from people who aren't members or collaborators wait until a maintainer a
 | `.github/workflows/claim-pipeline.yml` | New claim and regen issues, manual runs. |
 | `.github/workflows/status-video-schedule.yml` | Weekly sweep: renders any video that is missing or out of date. |
 | `.github/workflows/pages.yml` | Deploys `docs/` to Pages. |
+| `.github/workflows/assign-copilot.yml` | Assigns every new issue to the Copilot coding agent. Needs the `COPILOT_ASSIGN_TOKEN` secret. |
+| `.github/copilot-instructions.md` | How Copilot should work in this repository. |
 
 ## Status videos
 
@@ -49,7 +56,7 @@ Geist typeface.
 - Run **Claim pipeline** by hand with `all`, `changed`, or claim numbers.
 - A video is only re-rendered when its script changes, unless the run is forced.
 
-To render locally (Python 3.14, ffmpeg on PATH):
+To render locally (Python 3.13, ffmpeg on PATH; kokoro-onnx 0.6.1 needs Python below 3.14):
 
     pip install -r a2swe/pipeline/requirements.txt
     set KOKORO_MODEL=...\kokoro-v1.0.onnx
